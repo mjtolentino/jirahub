@@ -1,5 +1,5 @@
 import pytest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 
 from jirahub.entities import User, Source, Comment, Issue, Metadata
 from jirahub.config import JiraConfig, GithubConfig, JirahubConfig
@@ -111,8 +111,8 @@ def create_comment(create_user):
         fields = {
             "source": source,
             "is_bot": False,
-            "created_at": datetime.utcnow().replace(tzinfo=timezone.utc),
-            "updated_at": datetime.utcnow().replace(tzinfo=timezone.utc),
+            "created_at": datetime.now(UTC),
+            "updated_at": datetime.now(UTC),
             "body": f"Body of comment id {comment_id}.",
             "raw_comment": None,
         }
@@ -151,8 +151,8 @@ def create_issue(create_user, create_comment):
                 "is_bot": False,
                 "issue_id": issue_id,
                 "project": constants.TEST_JIRA_PROJECT_KEY,
-                "created_at": datetime.utcnow().replace(tzinfo=timezone.utc),
-                "updated_at": datetime.utcnow().replace(tzinfo=timezone.utc),
+                "created_at": datetime.now(UTC),
+                "updated_at": datetime.now(UTC),
                 "title": f"Title of JIRA issue id {issue_id}",
                 "body": f"Body of JIRA issue id {issue_id}.",
                 "labels": {"jiralabel1", "jiralabel2"},
@@ -171,8 +171,8 @@ def create_issue(create_user, create_comment):
                 "is_bot": False,
                 "issue_id": issue_id,
                 "project": constants.TEST_GITHUB_REPOSITORY,
-                "created_at": datetime.utcnow().replace(tzinfo=timezone.utc),
-                "updated_at": datetime.utcnow().replace(tzinfo=timezone.utc),
+                "created_at": datetime.now(UTC),
+                "updated_at": datetime.now(UTC),
                 "title": f"Title of GitHub issue id {issue_id}",
                 "body": f"Body of GitHub issue id {issue_id}.",
                 "labels": {"githublabel1", "githublabel2"},

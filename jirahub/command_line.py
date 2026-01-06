@@ -3,7 +3,7 @@ import sys
 from argparse import ArgumentParser
 import traceback
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 import json
 
 from .config import load_config, generate_config_template
@@ -105,7 +105,7 @@ def _handle_sync(args):
     else:
         logger.warning("Missing placeholder.  Will sync issues from all time.")
 
-    new_min_updated_at = datetime.utcnow()
+    new_min_updated_at = datetime.now(UTC)
 
     try:
         issue_sync = IssueSync.from_config(config, dry_run=args.dry_run)

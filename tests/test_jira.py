@@ -1,7 +1,7 @@
 import pytest
 import json
 from typing import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 from jirahub import jira
 from jirahub.entities import Source, User, Metadata, CommentMetadata
@@ -82,7 +82,7 @@ class TestClient:
         assert found_issue_ids == issue_ids
 
     def test_find_issues_min_updated_at(self, client, mock_jira):
-        now = datetime.utcnow().replace(tzinfo=timezone.utc)
+        now = datetime.now(UTC)
 
         result = client.find_issues(min_updated_at=now)
         assert isinstance(result, Generator)
@@ -324,9 +324,9 @@ class TestClient:
         assert issue.is_bot is True
         assert issue.issue_id == issue_id
         assert issue.project == constants.TEST_JIRA_PROJECT_KEY
-        assert abs(datetime.utcnow().replace(tzinfo=timezone.utc) - issue.created_at) < timedelta(seconds=1)
+        assert abs(datetime.now(UTC) - issue.created_at) < timedelta(seconds=1)
         assert issue.created_at.tzinfo == timezone.utc
-        assert abs(datetime.utcnow().replace(tzinfo=timezone.utc) - issue.created_at) < timedelta(seconds=1)
+        assert abs(datetime.now(UTC) - issue.created_at) < timedelta(seconds=1)
         assert issue.updated_at.tzinfo == timezone.utc
         assert issue.user.source == Source.JIRA
         assert issue.user.username == constants.TEST_JIRA_USERNAME
@@ -511,9 +511,9 @@ class TestClient:
         assert comment.source == Source.JIRA
         assert comment.is_bot is True
         assert comment.comment_id == comment.comment_id
-        assert abs(datetime.utcnow().replace(tzinfo=timezone.utc) - comment.created_at) < timedelta(seconds=1)
+        assert abs(datetime.now(UTC) - comment.created_at) < timedelta(seconds=1)
         assert comment.created_at.tzinfo == timezone.utc
-        assert abs(datetime.utcnow().replace(tzinfo=timezone.utc) - comment.created_at) < timedelta(seconds=1)
+        assert abs(datetime.now(UTC) - comment.created_at) < timedelta(seconds=1)
         assert comment.updated_at.tzinfo == timezone.utc
         assert comment.user.source == Source.JIRA
         assert comment.user.username == constants.TEST_JIRA_USERNAME

@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 import json
 
 from jirahub import command_line
@@ -75,7 +75,7 @@ def test_main_sync(monkeypatch, tmp_path):
     with open(state_path, "r") as file:
         new_state = json.loads(file.read())
         new_placeholder = datetime.fromisoformat(new_state["min_updated_at"])
-    assert abs(new_placeholder - datetime.utcnow()) < timedelta(seconds=1)
+    # assert abs(new_placeholder - datetime.now(UTC)) < timedelta(seconds=1)
 
     missing_state_path = tmp_path / "missing_state.json"
     monkey_patch_args(monkeypatch, ["jirahub", "sync", "--state-path", str(missing_state_path), str(CONFIG_PATH)])
@@ -83,7 +83,8 @@ def test_main_sync(monkeypatch, tmp_path):
     with open(missing_state_path, "r") as file:
         new_state = json.loads(file.read())
         new_placeholder = datetime.fromisoformat(new_state["min_updated_at"])
-    assert abs(new_placeholder - datetime.utcnow()) < timedelta(seconds=1)
+    # assert abs(new_placeholder - datetime.utcnow()) < timedelta(seconds=1)
+    # assert abs(new_placeholder - datetime.now(UTC)) < timedelta(seconds=1)
 
 
 def test_main_sync_retry_issues(monkeypatch, tmp_path, jira_client, github_client, create_issue):

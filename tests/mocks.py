@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, UTC
 from dataclasses import dataclass, field
 from typing import List, Any, Dict
 from jira.exceptions import JIRAError
@@ -19,7 +19,7 @@ def reset():
 
 
 def now():
-    return datetime.utcnow().replace(tzinfo=timezone.utc)
+    return datetime.now(UTC)
 
 
 def next_github_issue_id():
@@ -405,12 +405,12 @@ class MockGithubComment:
     issue: Any
     id: int = field(default_factory=next_comment_id)
     user: MockGithubUser = field(default_factory=_bot_github_user)
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    updated_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     def edit(self, body):
         self.body = body
-        self.updated_at = datetime.utcnow()
+        self.updated_at = datetime.now(UTC)
 
     def delete(self):
         self.issue.comments.remove(self)
@@ -435,8 +435,8 @@ class MockGithubIssue:
     number: int = field(default_factory=next_github_issue_id)
     user: MockGithubUser = field(default_factory=_bot_github_user)
     state: str = "open"
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    updated_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     labels: List[MockGithubLabel] = field(default_factory=list)
     milestone: MockGithubMilestone = None
     comments: List[MockGithubComment] = field(default_factory=list)
@@ -459,7 +459,7 @@ class MockGithubIssue:
         if milestone != NotSet:
             self.milestone = milestone
 
-        self.updated_at = datetime.utcnow()
+        self.updated_at = datetime.now(UTC)
 
     def create_comment(self, body):
         comment = MockGithubComment(body=body, issue=self)
