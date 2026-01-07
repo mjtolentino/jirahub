@@ -75,16 +75,22 @@ def test_main_sync(monkeypatch, tmp_path):
     with open(state_path, "r") as file:
         new_state = json.loads(file.read())
         new_placeholder = datetime.fromisoformat(new_state["min_updated_at"])
-    # assert abs(new_placeholder - datetime.now(UTC)) < timedelta(seconds=1)
+    # assert abs(new_placeholder - datetime.now()) < timedelta(seconds=1)
 
     missing_state_path = tmp_path / "missing_state.json"
     monkey_patch_args(monkeypatch, ["jirahub", "sync", "--state-path", str(missing_state_path), str(CONFIG_PATH)])
     assert command_line.main() == 0
     with open(missing_state_path, "r") as file:
         new_state = json.loads(file.read())
-        new_placeholder = datetime.fromisoformat(new_state["min_updated_at"])
+        new_placeholder = datetime.fromisoformat(new_state["min_updated_at"]).replace(tzinfo=None)
+        print(new_placeholder)
+        print(datetime.utcnow())
+        print(datetime.now(UTC).replace(tzinfo=None))
+        print(type(new_placeholder))
+        print(type(datetime.utcnow()))
+        print(type(datetime.now(UTC).replace(tzinfo=None)))
     # assert abs(new_placeholder - datetime.utcnow()) < timedelta(seconds=1)
-    # assert abs(new_placeholder - datetime.now(UTC)) < timedelta(seconds=1)
+    assert abs(new_placeholder - datetime.now(UTC)) < timedelta(seconds=1)
 
 
 def test_main_sync_retry_issues(monkeypatch, tmp_path, jira_client, github_client, create_issue):
